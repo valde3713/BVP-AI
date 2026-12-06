@@ -2,45 +2,52 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<title>BVP-AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BVP-AI v1</title>
+
 <style>
 body{
-    background:#111;
+    margin:0;
+    background:#0f172a;
     color:white;
     font-family:Arial;
-    margin:0;
 }
 
-#header{
-    background:#222;
+header{
+    background:#1e293b;
     padding:15px;
-    font-size:24px;
     text-align:center;
+    font-size:28px;
+    font-weight:bold;
 }
 
 #chat{
-    height:75vh;
+    height:calc(100vh - 80px);
     overflow-y:auto;
     padding:20px;
 }
 
 .msg{
     margin:10px 0;
+    padding:10px;
+    border-radius:10px;
+    max-width:80%;
 }
 
 .user{
-    color:#4fc3f7;
+    background:#2563eb;
+    margin-left:auto;
 }
 
 .ai{
-    color:#81c784;
+    background:#334155;
 }
 
-#inputArea{
-    display:flex;
+#bottom{
     position:fixed;
     bottom:0;
     width:100%;
+    display:flex;
 }
 
 input{
@@ -50,25 +57,190 @@ input{
 }
 
 button{
-    padding:15px;
+    width:120px;
     font-size:18px;
 }
 </style>
 </head>
 <body>
 
-<div id="header">
-🤖 BVP-AI v0.1
-</div>
+<header>🤖 BVP-AI v1</header>
 
 <div id="chat"></div>
 
-<div id="inputArea">
-<input id="input" placeholder="Skriv her...">
+<div id="bottom">
+<input id="input" placeholder="Skriv til BVP-AI">
 <button onclick="send()">Send</button>
 </div>
 
-<script src="ai.js"></script>
+<script>
 
+const chat = document.getElementById('chat');
+
+let memory = JSON.parse(
+localStorage.getItem("bvp_memory") || "{}"
+);
+
+let history = JSON.parse(
+localStorage.getItem("bvp_history") || "[]"
+);
+
+function save(){
+    localStorage.setItem(
+        "bvp_memory",
+        JSON.stringify(memory)
+    );
+
+    localStorage.setItem(
+        "bvp_history",
+        JSON.stringify(history)
+    );
+}
+
+function add(text,type){
+
+    const div=document.createElement("div");
+
+    div.className="msg "+type;
+
+    div.textContent=text;
+
+    chat.appendChild(div);
+
+    chat.scrollTop=chat.scrollHeight;
+}
+
+function learn(message){
+
+    const lower=message.toLowerCase();
+
+    if(lower.startsWith("jeg hedder ")){
+
+        memory.name=
+        message.substring(11).trim();
+
+        save();
+
+        return "Hej "+memory.name+
+        "! Jeg husker dig nu.";
+    }
+
+    if(lower.startsWith("min yndlingsfarve er ")){
+
+        memory.color=
+        message.substring(20).trim();
+
+        save();
+
+        return "Okay, din yndlingsfarve er "
+        +memory.color;
+    }
+
+    if(lower.startsWith("mit favorit spil er ")){
+
+        memory.game=
+        message.substring(20).trim();
+
+        save();
+
+        return "Fedt. Jeg har gemt at dit favoritspil er "
+        +memory.game;
+    }
+
+    return null;
+}
+
+function answer(message){
+
+    const learnResult=learn(message);
+
+    if(learnResult)
+        return learnResult;
+
+    const msg=message.toLowerCase();
+
+    if(msg==="hej"){
+        return "Hej 😎";
+    }
+
+    if(msg.includes("hvem er jeg")){
+
+        if(memory.name)
+            return "Du er "+memory.name;
+
+        return "Det ved jeg ikke endnu.";
+    }
+
+    if(msg.includes("yndlingsfarve")){
+
+        if(memory.color)
+            return "Din yndlingsfarve er "
+            +memory.color;
+
+        return "Det har du ikke fortalt mig.";
+    }
+
+    if(msg.includes("favoritspil")){
+
+        if(memory.game)
+            return "Dit favoritspil er "
+            +memory.game;
+
+        return "Det ved jeg ikke endnu.";
+    }
+
+    if(msg.includes("hvad kan du")){
+
+        return "Jeg kan lære fakta, huske ting og føre simple samtaler.";
+    }
+
+    if(msg.includes("historik")){
+
+        return "Jeg husker "
+        +history.length+
+        " beskeder.";
+    }
+
+    const randomReplies=[
+        "Interessant 🤔",
+        "Fortæl mere.",
+        "Det lyder spændende.",
+        "Det vil jeg huske.",
+        "Hmm..."
+    ];
+
+    return randomReplies[
+        Math.floor(
+            Math.random()*randomReplies.length
+        )
+    ];
+}
+
+function send(){
+
+    const input=
+    document.getElementById("input");
+
+    const text=input.value.trim();
+
+    if(!text) return;
+
+    add("Du: "+text,"user");
+
+    history.push(text);
+
+    const response=
+    answer(text);
+
+    add("BVP-AI: "+response,"ai");
+
+    save();
+
+    input.value="";
+}
+
+add("BVP-AI klar 😎","ai");
+
+</script>
 </body>
 </html>
