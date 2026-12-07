@@ -1,5 +1,5 @@
 const db = supabase.createClient(
-    "https://emxngjldntfnxwebweit.supabase.co",
+    "https://supabase.com/dashboard/project/emxngjldntfnxwebweit",
     "sb_publishable_ZP1AXqhve8gZxIj_QjRjCA_rxv6Y6OZ"
 );
 
