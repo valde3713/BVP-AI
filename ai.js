@@ -38,9 +38,9 @@ async function searchWeb(question) {
                     headers: {
                         "Content-Type": "application/json",
                         "apikey":
-                            "DIN_PUBLISHABLE_KEY",
+                            "sb_publishable_ZP1AXqhve8gZxIj_QjRjCA_rxv6Y6OZ",
                         "Authorization":
-                            "Bearer DIN_PUBLISHABLE_KEY"
+                            "sb_publishable_ZP1AXqhve8gZxIj_QjRjCA_rxv6Y6OZ"
                     },
                     body: JSON.stringify({
                         query: question
