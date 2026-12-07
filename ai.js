@@ -81,7 +81,7 @@ try{
 
     const response =
     await fetch(
-        "https://emxngjldntfnxwebweit.functions.supabase.co/websearch.ts",
+        "https://emxngjldntfnxwebweit.supabase.co/functions/v1/super-responder",
         {
             method:"POST",
             headers:{
