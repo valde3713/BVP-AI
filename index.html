@@ -2,57 +2,63 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BVP-AI</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+*{
+    box-sizing:border-box;
+}
+
 body{
+    margin:0;
     background:#0f172a;
     color:white;
-    font-family:Arial;
-    margin:0;
+    font-family:Arial,sans-serif;
 }
 
 header{
     background:#1e293b;
     text-align:center;
     padding:15px;
-    font-size:24px;
+    font-size:28px;
+    font-weight:bold;
 }
 
 #chat{
-    height:80vh;
+    height:calc(100vh - 140px);
     overflow-y:auto;
-    padding:20px;
+    padding:15px;
 }
 
 .message{
     padding:12px;
-    margin:10px 0;
     border-radius:10px;
+    margin:10px 0;
+    max-width:80%;
+    word-wrap:break-word;
 }
 
 .user{
     background:#2563eb;
     margin-left:auto;
-    max-width:70%;
 }
 
 .ai{
     background:#334155;
-    max-width:70%;
 }
 
 #bottom{
     position:fixed;
     bottom:0;
+    left:0;
     width:100%;
     display:flex;
 }
 
-input{
+#input{
     flex:1;
     padding:15px;
     font-size:18px;
@@ -60,12 +66,15 @@ input{
 
 button{
     width:120px;
+    font-size:18px;
 }
 </style>
 </head>
 <body>
 
-<header>🤖 BVP-AI</header>
+<header>
+🤖 BVP-AI
+</header>
 
 <div id="chat"></div>
 
@@ -77,21 +86,21 @@ button{
 <script>
 
 const SUPABASE_URL =
-"DIN_SUPABASE_URL";
+"https://emxngjldntfnxwebweit.supabase.co";
 
 const SUPABASE_KEY =
-"DIN_ANON_KEY";
+"DIN_PUBLISHABLE_KEY";
 
-const supabase =
-window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+const db =
+supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
 );
 
 const chat =
 document.getElementById("chat");
 
-function add(text,type){
+function addMessage(text,type){
 
     const div =
     document.createElement("div");
@@ -108,26 +117,53 @@ function add(text,type){
     chat.scrollHeight;
 }
 
-async function getAnswer(message){
+async function getAnswer(question){
 
-    const question =
-    message.toLowerCase().trim();
+    const q =
+    question.toLowerCase().trim();
 
-    const { data } =
-    await supabase
-    .from('knowledge')
-    .select('*');
+    const { data, error } =
+    await db
+    .from("knowledge")
+    .select("*");
+
+    if(error){
+        console.error(error);
+        return "Supabase fejl: " + error.message;
+    }
+
+    if(!data || data.length === 0){
+        return "Min database er tom 😅";
+    }
 
     for(const item of data){
 
-        if(question.includes(
-        item.question)){
+        if(q.includes(
+            item.question.toLowerCase()
+        )){
             return item.answer;
         }
     }
 
-    return
-    "Det ved jeg ikke endnu. Lær mig det!";
+    return "Det ved jeg ikke endnu.";
+}
+
+async function learn(question,answer){
+
+    const { error } =
+    await db
+    .from("knowledge")
+    .insert({
+        question: question,
+        answer: answer
+    });
+
+    if(error){
+        return "Kunne ikke lære: "
+        + error.message;
+    }
+
+    return "Tak 😎 Jeg har lært noget nyt.";
 }
 
 async function send(){
@@ -140,21 +176,60 @@ async function send(){
 
     if(!text) return;
 
-    add("Du: " + text,"user");
+    addMessage(
+        "Du: " + text,
+        "user"
+    );
+
+    input.value = "";
+
+    if(
+        text.startsWith("lær|")
+    ){
+
+        const parts =
+        text.split("|");
+
+        if(parts.length < 3){
+
+            addMessage(
+                "Format: lær|spørgsmål|svar",
+                "ai"
+            );
+
+            return;
+        }
+
+        const answer =
+        await learn(
+            parts[1],
+            parts[2]
+        );
+
+        addMessage(
+            "BVP-AI: " + answer,
+            "ai"
+        );
+
+        return;
+    }
 
     const answer =
     await getAnswer(text);
 
-    add(
-    "BVP-AI: " + answer,
-    "ai");
-
-    input.value="";
+    addMessage(
+        "BVP-AI: " + answer,
+        "ai"
+    );
 }
 
-add(
-"BVP-AI online 😎",
-"ai"
+addMessage(
+    "BVP-AI online 😎",
+    "ai"
+);
+
+console.log(
+    "Supabase forbundet!"
 );
 
 </script>
