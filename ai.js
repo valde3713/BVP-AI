@@ -81,7 +81,7 @@ try{
 
     const response =
     await fetch(
-        "DIN_WEBSEARCH_URL",
+        "https://emxngjldntfnxwebweit.functions.supabase.co/websearch.ts",
         {
             method:"POST",
             headers:{
