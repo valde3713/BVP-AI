@@ -1,66 +1,104 @@
-const chat = document.getElementById("chat");
-
-let memory = JSON.parse(
-    localStorage.getItem("bvp_memory") || "{}"
+const db = supabase.createClient(
+    "https://emxngjldntfnxwebweit.supabase.co",
+    "DIN_PUBLISHABLE_KEY"
 );
 
-function add(text, type){
-    const div = document.createElement("div");
-    div.className = "msg " + type;
-    div.textContent = text;
+const chat =
+document.getElementById('chat');
+
+function addMessage(text,type){
+
+    const div =
+    document.createElement('div');
+
+    div.className =
+    'message ' + type;
+
+    div.textContent =
+    text;
+
     chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
+
+    chat.scrollTop =
+    chat.scrollHeight;
 }
 
-function answer(message){
+async function getAnswer(question){
 
-    const msg = message.toLowerCase();
+    const q =
+    question.toLowerCase().trim();
 
-    if(msg.includes("hej")){
-        return "Hej! Jeg er BVP-AI 😎";
+    if(/^[0-9+\-*/(). ]+$/.test(q)){
+
+        try{
+
+            return Function(
+                "return ("+q+")"
+            )().toString();
+
+        }catch{}
     }
 
-    if(msg.includes("hvem er jeg")){
-        return memory.name
-            ? "Du er " + memory.name
-            : "Det ved jeg ikke endnu.";
+    const { data,error } =
+    await db
+    .from("knowledge")
+    .select("*");
+
+    if(error)
+        return "🔥 Toasteren brændte databasen.";
+
+    let best = null;
+    let bestScore = 0;
+
+    for(const row of data){
+
+        let score = 0;
+
+        const words =
+        row.question
+        .toLowerCase()
+        .split(" ");
+
+        for(const word of words){
+
+            if(q.includes(word))
+                score++;
+        }
+
+        if(score > bestScore){
+
+            bestScore = score;
+            best = row;
+        }
     }
 
-    if(msg.startsWith("jeg hedder")){
-        const name = message.substring(11).trim();
+    if(best)
+        return best.answer;
 
-        memory.name = name;
-
-        localStorage.setItem(
-            "bvp_memory",
-            JSON.stringify(memory)
-        );
-
-        return "Hej " + name + ", jeg husker dig nu!";
-    }
-
-    if(msg.includes("hvad er vos")){
-        return "VOS er dit operativsystem-projekt.";
-    }
-
-    return "Jeg lærer stadig.";
+    return "🍞 Det ved jeg ikke endnu.";
 }
 
-function send(){
+async function send(){
 
     const input =
-        document.getElementById("input");
+    document.getElementById("input");
 
-    const text = input.value;
+    const text =
+    input.value.trim();
 
     if(!text) return;
 
-    add("Du: " + text,"user");
+    addMessage(text,"user");
 
-    add(
-        "BVP-AI: " + answer(text),
-        "ai"
-    );
+    input.value = "";
 
-    input.value="";
+    const answer =
+    await getAnswer(text);
+
+    addMessage(answer,"ai");
 }
+
+addMessage(
+"🍞 Toaster AI online!",
+"ai"
+);
