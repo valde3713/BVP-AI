@@ -72,10 +72,48 @@ async function getAnswer(question){
         }
     }
 
-    if(best)
-        return best.answer;
+if(best)
+    return best.answer;
 
-    return "🍞 Det ved jeg ikke endnu.";
+// Internetsøgning
+
+try{
+
+    const response =
+    await fetch(
+        "DIN_WEBSEARCH_URL",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                query: question
+            })
+        }
+    );
+
+    const data =
+    await response.json();
+
+    console.log(data);
+
+    if(
+        data.results &&
+        data.results.length > 0
+    ){
+
+        return data.results[0].content ||
+               data.results[0].title;
+    }
+
+}catch(error){
+
+    console.error(error);
+
+}
+
+return "🍞 Jeg kunne ikke finde noget.";
 }
 
 async function send(){
