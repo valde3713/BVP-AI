@@ -36,7 +36,11 @@ async function searchWeb(question) {
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "apikey":
+                            "DIN_PUBLISHABLE_KEY",
+                        "Authorization":
+                            "Bearer DIN_PUBLISHABLE_KEY"
                     },
                     body: JSON.stringify({
                         query: question
@@ -44,18 +48,19 @@ async function searchWeb(question) {
                 }
             );
 
-        console.log(
-            "Web status:",
-            response.status
-        );
-
         const data =
             await response.json();
 
         console.log(
-            "Web data:",
+            "TOASTER WEB:",
             data
         );
+
+        if (
+            data.answer
+        ) {
+            return data.answer;
+        }
 
         if (
             data.results &&
@@ -66,10 +71,6 @@ async function searchWeb(question) {
                 data.results[0].content ||
                 data.results[0].title
             );
-        }
-
-        if (data.answer) {
-            return data.answer;
         }
 
         return null;
@@ -92,8 +93,6 @@ async function getAnswer(question) {
             .toLowerCase()
             .trim();
 
-    // Matematik
-
     if (
         /^[0-9+\-*/(). ]+$/
         .test(q)
@@ -112,8 +111,6 @@ async function getAnswer(question) {
 
         } catch {}
     }
-
-    // Database
 
     const {
         data,
@@ -162,11 +159,12 @@ async function getAnswer(question) {
         }
     }
 
-    if (bestScore > 0) {
+    if (
+        best &&
+        bestScore > 0
+    ) {
         return best.answer;
     }
-
-    // Internetsøgning
 
     const webAnswer =
         await searchWeb(
@@ -178,7 +176,7 @@ async function getAnswer(question) {
         return webAnswer;
     }
 
-    return "🍞 Det ved jeg ikke endnu.";
+    return "🍞 Det er jeg ikke helt sikker på...";
 }
 
 async function send() {
