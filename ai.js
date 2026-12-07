@@ -1,6 +1,6 @@
 const db = supabase.createClient(
     "https://emxngjldntfnxwebweit.supabase.co",
-    "DIN_PUBLISHABLE_KEY"
+    "sb_publishable_ZP1AXqhve8gZxIj_QjRjCA_rxv6Y6OZ"
 );
 
 const chat =
