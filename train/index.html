@@ -1,1 +1,89 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<title>BVP-AI Trainer</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body{
+    font-family:Arial;
+    background:#111;
+    color:white;
+    padding:20px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+}
+
+button{
+    padding:10px 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>BVP-AI Trainer</h1>
+
+<input
+id="question"
+placeholder="Spørgsmål">
+
+<input
+id="answer"
+placeholder="Svar">
+
+<button onclick="saveKnowledge()">
+Gem
+</button>
+
+<p id="status"></p>
+
+<script>
+
+const db =
+supabase.createClient(
+"https://emxngjldntfnxwebweit.supabase.co",
+"INDSÆT_DIN_PUBLISHABLE_KEY"
+);
+
+async function saveKnowledge(){
+
+    const question =
+    document.getElementById("question").value;
+
+    const answer =
+    document.getElementById("answer").value;
+
+    const { error } =
+    await db
+    .from("knowledge")
+    .insert({
+        question,
+        answer
+    });
+
+    if(error){
+
+        document.getElementById(
+        "status"
+        ).innerText =
+        error.message;
+
+        return;
+    }
+
+    document.getElementById(
+    "status"
+    ).innerText =
+    "✅ Gemt";
+
+}
+</script>
+
+</body>
+</html>
